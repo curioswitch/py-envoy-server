@@ -36,6 +36,16 @@ runs:
         cd out/envoy-build
         git apply fixes.patch
 
+    - name: Use clang-cl
+      shell: pwsh
+      run: |
+        $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
+        $llvm = Join-Path $vs 'VC\Tools\Llvm\x64\bin'
+        & "$llvm\clang-cl.exe" --version
+        Add-Content $env:GITHUB_PATH $llvm
+        Add-Content $env:GITHUB_ENV 'CC=clang-cl'
+        Add-Content $env:GITHUB_ENV 'CXX=clang-cl'
+
     - name: build envoy
       working-directory: out/envoy-build
       shell: pwsh
