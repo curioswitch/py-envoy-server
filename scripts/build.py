@@ -61,7 +61,7 @@ def build(os: str | None = None, arch: str | None = None) -> None:
 
         envoy_path.unlink(missing_ok=True)
 
-        with urllib.request.urlopen(url) as response:  # noqa: S310
+        with urllib.request.urlopen(url) as response:
             archive_bytes = response.read()
 
         with tarfile.open(fileobj=BytesIO(archive_bytes), mode="r:xz") as archive:
