@@ -40,9 +40,12 @@ runs:
       shell: pwsh
       run: |
         $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
-        $llvm = Join-Path $vs 'VC\Tools\Llvm\x64\bin'
-        & "$llvm\clang-cl.exe" --version
-        Add-Content $env:GITHUB_PATH $llvm
+        $llvm = Join-Path $vs 'VC\Tools\Llvm\x64'
+        & "$llvm\bin\clang-cl.exe" --version
+        Get-ChildItem "$llvm\bin\lld-link.exe", "$llvm\lib\clang"
+        Add-Content $env:GITHUB_PATH "$llvm\bin"
+        # The Bazel clang-cl toolchain locates clang via BAZEL_LLVM, not PATH or CC.
+        Add-Content $env:GITHUB_ENV "BAZEL_LLVM=$llvm"
         Add-Content $env:GITHUB_ENV 'CC=clang-cl'
         Add-Content $env:GITHUB_ENV 'CXX=clang-cl'
 
@@ -60,10 +63,9 @@ runs:
         # Since it's a GNU linker, it is incompatible with clang-cl, so we replace it with a symlink to
         # the correct linker.
         Remove-Item "C:\msys64\usr\bin\link.exe" -ErrorAction Ignore
-        New-Item -Path "C:\msys64\usr\bin\link.exe" -ItemType SymbolicLink -Value "C:\Program Files\LLVM\bin\lld-link.exe"
+        New-Item -Path "C:\msys64\usr\bin\link.exe" -ItemType SymbolicLink -Value "$env:BAZEL_LLVM\bin\lld-link.exe"
 
         $env:BAZEL_SH="C:\msys64\usr\bin\bash.exe"
-        $env:BAZEL_LLVM="C:\Program Files\LLVM"
 
         # Run the build
         bazel build -c opt --keep_going `
