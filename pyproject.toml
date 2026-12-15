@@ -46,8 +46,8 @@ dev = [
   "pyright[nodejs]==1.1.414",
   "pytest==9.2.0",
   # Used in setup_it.py, not directly, keeping it here allows renovate for free.
-  "pyvoy==1.5.1",
-  "ruff==0.17.6",
+  "pyvoy==1.6.0",
+  "ruff==0.17.7",
   "toml==0.10.2",
   "wheel==0.48.0",
 ]
