@@ -67,18 +67,28 @@ runs:
 
         $env:BAZEL_SH="C:\msys64\usr\bin\bash.exe"
 
+        # Keep 1.40 on preinstalled tools with Wasm disabled. Newer Envoy
+        # dropped rules_foreign_cc and can try the default wee8 build.
+        $envoy140Flags = @()
+        if (${{ startsWith(inputs.version, 'v1.40.') && '$true' || '$false' }}) {
+          $envoy140Flags = @(
+            '--@proxy-wasm-cpp-host//bazel:engine=disabled'
+            '--extra_toolchains=@rules_foreign_cc//toolchains:preinstalled_autoconf_toolchain'
+            '--extra_toolchains=@rules_foreign_cc//toolchains:preinstalled_automake_toolchain'
+            '--extra_toolchains=@rules_foreign_cc//toolchains:preinstalled_cmake_toolchain'
+            '--extra_toolchains=@rules_foreign_cc//toolchains:preinstalled_m4_toolchain'
+            '--extra_toolchains=@rules_foreign_cc//toolchains:preinstalled_make_toolchain'
+            '--extra_toolchains=@rules_foreign_cc//toolchains:preinstalled_meson_toolchain'
+            '--extra_toolchains=@rules_foreign_cc//toolchains:preinstalled_ninja_toolchain'
+            '--extra_toolchains=@rules_foreign_cc//toolchains:preinstalled_pkgconfig_toolchain'
+          )
+        }
+
         # Run the build
         bazel build -c opt --keep_going `
           --extra_execution_platforms=//bazel/platforms:x64_windows-clang-cl `
           --extra_toolchains=@local_config_cc//:cc-toolchain-x64_windows-clang-cl `
-          --extra_toolchains=@rules_foreign_cc//toolchains:preinstalled_autoconf_toolchain `
-          --extra_toolchains=@rules_foreign_cc//toolchains:preinstalled_automake_toolchain `
-          --extra_toolchains=@rules_foreign_cc//toolchains:preinstalled_cmake_toolchain `
-          --extra_toolchains=@rules_foreign_cc//toolchains:preinstalled_m4_toolchain `
-          --extra_toolchains=@rules_foreign_cc//toolchains:preinstalled_make_toolchain `
-          --extra_toolchains=@rules_foreign_cc//toolchains:preinstalled_meson_toolchain `
-          --extra_toolchains=@rules_foreign_cc//toolchains:preinstalled_ninja_toolchain `
-          --extra_toolchains=@rules_foreign_cc//toolchains:preinstalled_pkgconfig_toolchain `
+          @envoy140Flags `
           --action_env=TMPDIR `
           --action_env=PATH `
           --action_env=BAZEL_LINKLIBS= `
@@ -93,7 +103,6 @@ runs:
           --define signal_trace=disabled `
           --define hot_restart=disabled `
           --define tcmalloc=disabled `
-          ${{ startsWith(inputs.version, 'v1.39.') && '--define wasm=disabled `' || '--@proxy-wasm-cpp-host//bazel:engine=disabled `' }}
           --define manual_stamp=manual_stamp `
           --cxxopt=/std:c++20 `
           --host_cxxopt=/std:c++20 `
