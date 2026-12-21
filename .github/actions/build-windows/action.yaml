@@ -67,12 +67,10 @@ runs:
 
         $env:BAZEL_SH="C:\msys64\usr\bin\bash.exe"
 
-        # Keep 1.40 on preinstalled tools with Wasm disabled. Newer Envoy
-        # dropped rules_foreign_cc and can try the default wee8 build.
+        # Use preinstalled tools on Envoy 1.40. Envoy 1.41 dropped rules_foreign_cc.
         $envoy140Flags = @()
         if (${{ startsWith(inputs.version, 'v1.40.') && '$true' || '$false' }}) {
           $envoy140Flags = @(
-            '--@proxy-wasm-cpp-host//bazel:engine=disabled'
             '--extra_toolchains=@rules_foreign_cc//toolchains:preinstalled_autoconf_toolchain'
             '--extra_toolchains=@rules_foreign_cc//toolchains:preinstalled_automake_toolchain'
             '--extra_toolchains=@rules_foreign_cc//toolchains:preinstalled_cmake_toolchain'
@@ -103,6 +101,7 @@ runs:
           --define signal_trace=disabled `
           --define hot_restart=disabled `
           --define tcmalloc=disabled `
+          --@proxy-wasm-cpp-host//bazel:engine=disabled `
           --define manual_stamp=manual_stamp `
           --cxxopt=/std:c++20 `
           --host_cxxopt=/std:c++20 `
